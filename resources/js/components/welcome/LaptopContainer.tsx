@@ -6,8 +6,8 @@ import * as THREE from "three";
 
 const LaptopContainer = () => {
 
-  let model = useGLTF("./mac.glb");
-  let screenTexture = useTexture("./red.jpg");
+  let model = useGLTF("./models/welcome/mac.glb");
+  let screenTexture = useTexture("./images/welcome/red.jpg");
   let meshes = {};
   model.scene.traverse((e) => {
       meshes[e.name] = e;
