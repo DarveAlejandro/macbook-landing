@@ -12,6 +12,14 @@ gsap.registerPlugin(useGSAP);
 
 const STRAIGHT_PATH = 'M 10 100 Q 500 100 990 100';
 const SAGGED_PATH = 'M 10 100 Q 500 190 990 100';
+/* Colores SVG */
+const BULB_COLORS = ['#ff3b3b', '#ffd23f', '#3bd16f', '#3ba7ff']; // cámbialos por los de tu textura
+const BULB_COUNT = 13;
+const BULBS = Array.from({ length: BULB_COUNT }, (_, i) => ({
+  t: 0.06 + (i / (BULB_COUNT - 1)) * 0.88, // posición a lo largo de la cuerda (0 a 1)
+  color: BULB_COLORS[i % BULB_COLORS.length],
+  drop: i % 2 ? 14 : 0, // los impares cuelgan más abajo
+}));
 
 export type AnimatedTitleHandle = {
   /** Timeline completo del título (listo para agregarlo a un timeline padre) */
@@ -201,9 +209,9 @@ const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTi
         .set([hat, target], { transformOrigin: '50% 100%' })
         .set(hat, { autoAlpha: 1 })
         .fromTo(
-          hat,
-          { y: () => -(hat.getBoundingClientRect().bottom + 40), rotate: -40 },
-          { y: 0, rotate: 12, duration: 0.9, ease: 'power2.in', immediateRender: false }
+        hat,
+        { y: () => -window.innerHeight, rotate: -40 },
+        { y: 0, rotate: 12, duration: 1.1, ease: 'power2.in', immediateRender: false }
         )
         .to(hat, { scaleY: 0.7, scaleX: 1.15, duration: 0.08, ease: 'power1.out' })
         .to(target, { scaleY: 0.85, duration: 0.08, ease: 'power1.out' }, '<')
@@ -212,7 +220,54 @@ const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTi
         })
         .to(hat, { y: -14, duration: 0.15, ease: 'power2.out' }, '<')
         .to(hat, { y: 0, duration: 0.6, ease: 'bounce.out' }, '>');
+    
+      /* ---------- 5) Luces ---------- */
+        const bulbEls = gsap.utils.toArray<SVGGElement>('.bulb');
+        const bulbBodies = gsap.utils.toArray<SVGGElement>('.bulb-body');
 
+        // Coloca cada foco sobre la curva actual. Corre en cada frame, así que
+        // siguen a la cuerda cuando la estiras con el mouse.
+        const placeBulbs = () => {
+        const len = path.getTotalLength();
+        bulbEls.forEach((el) => {
+            const d = parseFloat(el.dataset.t!) * len;
+            const p = path.getPointAtLength(d);
+            const q = path.getPointAtLength(Math.min(len, d + 1));
+            const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+            el.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle * 0.25})`);
+        });
+        };
+        gsap.ticker.add(placeBulbs);
+        placeBulbs();
+
+        // Parpadeo: tweens infinitos, creados pausados y FUERA del timeline
+        // (un repeat:-1 dentro del timeline lo volvería infinito)
+        const twinkles = bulbEls.map((el) =>
+        gsap.to(el.querySelector('.bulb-glow'), {
+            opacity: 0.3,
+            duration: gsap.utils.random(0.6, 1.4),
+            delay: gsap.utils.random(0, 1),
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            paused: true,
+        })
+        );
+
+        // Los focos arrancan apagados y se encienden de izquierda a derecha
+        gsap.set(bulbBodies, { autoAlpha: 0, scale: 0, transformOrigin: '50% 0%' });
+
+        const bulbsTl = gsap
+        .timeline()
+        .to(bulbBodies, {
+            autoAlpha: 1,
+            scale: 1,
+            duration: 0.5,
+            ease: 'back.out(3)',
+            stagger: 0.1,
+        })
+        .call(() => twinkles.forEach((t) => t.play()));
+        
       /* ---------- Timeline del título ---------- */
       // OJO: no lo pauses aquí. Un timeline pausado que se anida en otro no avanza.
       // El padre lo adopta de inmediato y el padre sí arranca pausado.
@@ -220,7 +275,8 @@ const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTi
         .timeline()
         .add(h1Tl)
         .add(stringTl, '-=0.8')
-        .add(h2Tl)
+        .add(bulbsTl, '-=0.3')   // nuevo: se encienden al terminar de rebotar la cuerda
+        .add(h2Tl, '-=0.6')      // el subtítulo entra mientras se encienden los últimos
         .add(hatTl);
 
       /* ---------- Textura y fuente listas ---------- */
@@ -239,12 +295,13 @@ const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTi
       const onResize = () => img.naturalWidth && applyMask(img);
       window.addEventListener('resize', onResize);
 
-      return () => {
+    return () => {
         cancelled = true;
+        gsap.ticker.remove(placeBulbs);   // nuevo
         window.removeEventListener('resize', onResize);
         gsap.killTweensOf(Array.from(layer.children));
         layer.replaceChildren();
-      };
+        };
     },
     { scope: root }
   );
@@ -312,13 +369,34 @@ const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTi
         </h1>
 
         <div
-          onMouseMove={onMove}
-          onMouseLeave={onLeave}
-          className="pointer-events-auto w-[28rem] max-w-[90vw] py-6"
+        onMouseMove={onMove}
+        onMouseLeave={onLeave}
+        className="pointer-events-auto w-[36rem] max-w-[90vw] py-10"
         >
-          <svg ref={svgRef} viewBox="0 0 1000 200" className="invisible w-full overflow-visible">
-            <path ref={pathRef} d={STRAIGHT_PATH} stroke="white" fill="transparent" />
-          </svg>
+        <svg ref={svgRef} viewBox="0 0 1000 200" className="invisible w-full overflow-visible">
+            <defs>
+            <filter id="bulb-glow" x="-150%" y="-150%" width="400%" height="400%">
+                <feGaussianBlur stdDeviation="8" />
+            </filter>
+            </defs>
+
+            <path ref={pathRef} d={STRAIGHT_PATH} stroke="white" strokeWidth="2" fill="transparent" />
+
+            {BULBS.map((b, i) => (
+            // <g> exterior: lo posiciona el ticker. <g> interior: lo anima GSAP.
+            <g key={i} className="bulb" data-t={b.t}>
+                <g className="bulb-body">
+                <line x1="0" y1="0" x2="0" y2={b.drop} stroke="#666" strokeWidth="2" />
+                <g transform={`translate(0 ${b.drop})`}>
+                    <circle className="bulb-glow" cx="0" cy="22" r="18" fill={b.color} filter="url(#bulb-glow)" />
+                    <rect x="-5" y="0" width="10" height="11" rx="2" fill="#2b2b2b" />
+                    <path d="M -8 10 Q -12 30 0 34 Q 12 30 8 10 Z" fill={b.color} />
+                    <ellipse cx="-3" cy="18" rx="2" ry="4" fill="#fff" opacity="0.55" />
+                </g>
+                </g>
+            </g>
+            ))}
+        </svg>
         </div>
 
         <h2 ref={h2Ref} aria-label={subtitle} className="invisible text-lg">

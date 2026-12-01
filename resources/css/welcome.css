@@ -1,57 +1,34 @@
-html, body {
-    width: 100%;
-    height: 100%;
-    
-}
+html, body { width: 100%; height: 100%; }
+#app { width: 100%; height: 100%; background-color: black; }
 
-#app {
-    width: 100%;
-    height: 100%;
-    background-color: black;
-}
-
-.masked {
+.masked-letter {
   position: relative;
-  background: url("https://i.pinimg.com/564x/d9/54/87/d95487ffab31b9722b12eaf0e5709494.jpg")
-    no-repeat center center;
+  display: inline-block;
+  color: transparent;
+  background-image: var(--mask-img);
+  background-repeat: no-repeat;
+  background-size: var(--bw, 100%) var(--bh, 100%);
+  background-position: var(--bx, 0) var(--by, 0);
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
-  background-size: cover;
 }
 
-.masked::before {
-  content: "macbook pro.";
+.masked-letter::before,
+.masked-letter::after {
+  content: attr(data-char);
   position: absolute;
-  top: 0;
-  left: 0%;
-  width: 100%;
-  height: 100%;
-  background: url("https://i.pinimg.com/564x/d9/54/87/d95487ffab31b9722b12eaf0e5709494.jpg")
-    no-repeat center center;
+  inset: 0;
+  color: transparent;
+  background: inherit;
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
-  background-size: cover;
-  filter: blur(40px);
   opacity: 0.8;
+  pointer-events: none;
 }
+.masked-letter::before { filter: blur(40px); }
+.masked-letter::after  { filter: blur(20px); }
 
-.masked::after {
-  content: "macbook pro.";
-  position: absolute;
-  top: 0;
-  left: 0%;
-  width: 100%;
-  height: 100%;
-  background: url("https://i.pinimg.com/564x/d9/54/87/d95487ffab31b9722b12eaf0e5709494.jpg")
-    no-repeat center center;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  background-size: cover;
-  filter: blur(20px);
-  opacity: 0.8;
-}
-
-
+/* Si la imagen no carga, el título se ve en blanco */
+.mask-failed .masked-letter { color: #fff; background-image: none; }
+.mask-failed .masked-letter::before,
+.mask-failed .masked-letter::after { display: none; }
