@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import AnimatedTitle, { type AnimatedTitleHandle } from '@/components/welcome/AnimatedTitle';
+import Aurora from '@/components/welcome/Aurora';
 import '../../css/welcome.css';
 
 // Si lo usas, cambia esta URL por una imagen local en public/images/welcome/
@@ -31,16 +32,20 @@ export default function Welcome() {
     }, []);
 
     return (
-        <div className="relative h-screen w-full overflow-hidden bg-black">
-            <AnimatedTitle
-                ref={titleRef}
-                title="Darve.dev"
-                subtitle="Software Developer"
-                maskSrc={MASK_SRC}
-                hatIndex={8} // 3 = la "v" de "Darve". Sin esto cae en la última letra
-            />
+        <div className="relative min-h-screen overflow-hidden text-white">
+            <Aurora />
 
-            {/* Canvas y modelo 3D, comentados por ahora */}
+            <div className="relative z-10">
+                <AnimatedTitle
+                    ref={titleRef}
+                    title="Darve.dev"
+                    subtitle="Software Developer"
+                    maskSrc={MASK_SRC}
+                    hatIndex={8} // 3 = la "v" de "Darve". Sin esto cae en la última letra
+                />
+
+                {/* Canvas y modelo 3D, comentados por ahora */}
+            </div>
         </div>
     );
 }

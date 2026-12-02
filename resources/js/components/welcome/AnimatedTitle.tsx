@@ -13,7 +13,7 @@ gsap.registerPlugin(useGSAP);
 const STRAIGHT_PATH = 'M 10 100 Q 500 100 990 100';
 const SAGGED_PATH = 'M 10 100 Q 500 190 990 100';
 /* Colores SVG */
-const BULB_COLORS = ['#ff3b3b', '#ffd23f', '#3bd16f', '#3ba7ff']; // cámbialos por los de tu textura
+const BULB_COLORS = ['#FDE68A', '#3bd16f']; // cámbialos por los de tu textura
 const BULB_COUNT = 13;
 const BULBS = Array.from({ length: BULB_COUNT }, (_, i) => ({
   t: 0.06 + (i / (BULB_COUNT - 1)) * 0.88, // posición a lo largo de la cuerda (0 a 1)
@@ -98,36 +98,57 @@ const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTi
       };
 
       /* ---------- Humo ---------- */
-      const spawnPuff = (strength: number) => {
-        const r = h2.getBoundingClientRect();
-        const size = gsap.utils.random(16, 30) * strength;
-        const puff = document.createElement('div');
-        Object.assign(puff.style, {
-          position: 'fixed',
-          left: `${r.left - size / 2}px`,
-          top: `${r.bottom - size * 0.8 + gsap.utils.random(-4, 4)}px`,
-          width: `${size}px`,
-          height: `${size}px`,
+      // Cristal de nieve: tres líneas cruzadas
+    const FLAKE_SVG = `<svg viewBox="-10 -10 20 20" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5"/></svg>`;
+
+/* ---------- Nieve ---------- */
+const spawnFlake = (strength: number) => {
+  const r = h2.getBoundingClientRect();
+  const crystal = Math.random() < 0.45; // mezcla de cristales y puntos
+  const size =
+    gsap.utils.random(crystal ? 9 : 3, crystal ? 16 : 7) * (0.7 + strength * 0.4);
+
+  const flake = document.createElement('div');
+  Object.assign(flake.style, {
+    position: 'fixed',
+    left: `${r.left - size / 2}px`,
+    top: `${r.top + gsap.utils.random(0, r.height)}px`,
+    width: `${size}px`,
+    height: `${size}px`,
+    pointerEvents: 'none',
+    color: '#dff3ff',
+    ...(crystal
+      ? {}
+      : {
           borderRadius: '50%',
-          background:
-            'radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.18) 55%, rgba(255,255,255,0) 72%)',
-          pointerEvents: 'none',
-        });
-        layer.appendChild(puff);
-        gsap.fromTo(
-          puff,
-          { scale: 0.4, autoAlpha: 0.8 },
-          {
-            scale: gsap.utils.random(2.2, 3.6),
-            x: gsap.utils.random(-50, -10),
-            y: gsap.utils.random(-45, -10),
-            autoAlpha: 0,
-            duration: gsap.utils.random(0.8, 1.3),
-            ease: 'power2.out',
-            onComplete: () => puff.remove(),
-          }
-        );
-      };
+          background: '#fff',
+          boxShadow: '0 0 6px 2px rgba(200,230,255,0.7)',
+        }),
+  });
+  if (crystal) flake.innerHTML = FLAKE_SVG;
+  layer.appendChild(flake);
+
+  const dur = gsap.utils.random(1.4, 2.4);
+  gsap
+    .timeline({ onComplete: () => flake.remove() })
+    .fromTo(
+      flake,
+      { autoAlpha: 0, scale: 0.4 },
+      { autoAlpha: 1, scale: 1, duration: 0.2 }
+    )
+    .to(
+      flake,
+      {
+        y: gsap.utils.random(50, 120),     // cae
+        x: gsap.utils.random(-60, -10),    // se queda atrás del texto
+        rotate: crystal ? gsap.utils.random(-180, 180) : 0,
+        duration: dur,
+        ease: 'power1.in',
+      },
+      0
+    )
+    .to(flake, { autoAlpha: 0, duration: dur * 0.4 }, dur * 0.6);
+};
 
       /* ---------- 1) H1: las dos mitades se separan ---------- */
       const h1Tl = gsap
@@ -179,10 +200,10 @@ const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTi
             x: 0, autoAlpha: 1, duration: 1, ease: 'power3.out',
             onUpdate: function (this: gsap.core.Tween) {
               const x = gsap.getProperty(h2, 'x') as number;
-              if (x - lastX >= STEP) {
-                lastX = x;
-                spawnPuff(0.7 + this.ratio * 0.9);
-              }
+if (x - lastX >= STEP) {
+  lastX = x;
+  spawnFlake(this.ratio);   // antes: spawnPuff(0.7 + this.ratio * 0.9)
+}
             },
           }
         )
