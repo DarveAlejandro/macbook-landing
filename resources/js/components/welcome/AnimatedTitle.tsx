@@ -13,8 +13,7 @@ gsap.registerPlugin(useGSAP);
 const STRAIGHT_PATH = 'M 10 100 Q 500 100 990 100';
 const SAGGED_PATH = 'M 10 100 Q 500 190 990 100';
 /* Colores SVG */
-const BULB_COLORS = ['#FDE68A', '#3bd16f']; // cámbialos por los de tu textura
-const BULB_COUNT = 13;
+const BULB_COLORS = ['#c084fc', '#2dd4bf', '#fb7185', '#fde047'];const BULB_COUNT = 13;
 const BULBS = Array.from({ length: BULB_COUNT }, (_, i) => ({
   t: 0.06 + (i / (BULB_COUNT - 1)) * 0.88, // posición a lo largo de la cuerda (0 a 1)
   color: BULB_COLORS[i % BULB_COLORS.length],
@@ -420,7 +419,11 @@ if (x - lastX >= STEP) {
         </svg>
         </div>
 
-        <h2 ref={h2Ref} aria-label={subtitle} className="invisible text-lg">
+        <h2
+        ref={h2Ref}
+        aria-label={subtitle}
+        className="sub-font invisible text-lg sm:text-xl lg:text-2xl font-light uppercase tracking-[0.35em] text-white/80 -mr-[0.35em]"
+        >
           {subLetters.map((ch, i) => (
             <span key={i} aria-hidden="true" className="h2-letter inline-block">
               {ch === ' ' ? '\u00A0' : ch}
