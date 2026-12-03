@@ -13,7 +13,7 @@ gsap.registerPlugin(useGSAP);
 const STRAIGHT_PATH = 'M 10 100 Q 500 100 990 100';
 const SAGGED_PATH = 'M 10 100 Q 500 190 990 100';
 /* Colores SVG */
-const BULB_COLORS = ['#c084fc', '#2dd4bf', '#fb7185', '#fde047'];const BULB_COUNT = 13;
+const BULB_COLORS = ['#c084fc', '#2dd4bf', '#fb7185', '#47e5fd'];const BULB_COUNT = 13;
 const BULBS = Array.from({ length: BULB_COUNT }, (_, i) => ({
   t: 0.06 + (i / (BULB_COUNT - 1)) * 0.88, // posición a lo largo de la cuerda (0 a 1)
   color: BULB_COLORS[i % BULB_COLORS.length],
@@ -241,6 +241,30 @@ if (x - lastX >= STEP) {
         .to(hat, { y: -14, duration: 0.15, ease: 'power2.out' }, '<')
         .to(hat, { y: 0, duration: 0.6, ease: 'bounce.out' }, '>');
     
+        /* ---------- 7) Colores neón del gorrito ---------- */
+const SHEEN = ['#9f1239', '#e11d48', '#be123c'];
+const stops = gsap.utils.toArray<SVGStopElement>('.hat-stop');
+
+const hatColors = stops.map((stop, i) =>
+  gsap.to(stop, {
+    attr: { 'stop-color': SHEEN[(i + 2) % SHEEN.length] },
+    duration: 2.2,
+    repeat: -1,
+    yoyo: true,
+    ease: 'sine.inOut',
+    delay: i * 0.6,
+    paused: true,
+  })
+);
+
+const pom = gsap.to('.hat-pom', {
+  opacity: 0.55,
+  duration: 0.9,
+  repeat: -1,
+  yoyo: true,
+  ease: 'sine.inOut',
+  paused: true,
+});
       /* ---------- 5) Luces ---------- */
         const bulbEls = gsap.utils.toArray<SVGGElement>('.bulb');
         const bulbBodies = gsap.utils.toArray<SVGGElement>('.bulb-body');
@@ -297,7 +321,11 @@ if (x - lastX >= STEP) {
         .add(stringTl, '-=0.8')
         .add(bulbsTl, '-=0.3')   // nuevo: se encienden al terminar de rebotar la cuerda
         .add(h2Tl, '-=0.6')      // el subtítulo entra mientras se encienden los últimos
-        .add(hatTl);
+        .add(hatTl)
+        .call(() => {
+  hatColors.forEach((t) => t.play());
+  pom.play();
+});
 
       /* ---------- Textura y fuente listas ---------- */
       let cancelled = false;
@@ -359,7 +387,8 @@ if (x - lastX >= STEP) {
         <h1
           ref={h1Ref}
           aria-label={title}
-          className="relative text-7xl font-bold tracking-tighter"
+          className="title-font relative text-7xl sm:text-8xl lg:text-9xl font-bold tracking-tighter"
+
           style={{ '--mask-img': `url("${maskSrc}")` } as CSSProperties}
         >
           {titleLetters.map((ch, i) => (
@@ -371,52 +400,75 @@ if (x - lastX >= STEP) {
             >
               {ch === ' ' ? '\u00A0' : ch}
               {i === hatAt && (
-                <svg
-                  ref={hatRef}
-                  viewBox="0 0 100 100"
-                  width="60"
-                  height="60"
-                  className="invisible pointer-events-none absolute z-10"
-                  style={{ left: 'calc(50% - 26px)', bottom: 'calc(100% - 14px)' }}
-                >
-                  <path d="M14 80 Q 30 20 78 18 Q 68 45 88 80 Z" fill="#d62828" />
-                  <rect x="4" y="74" width="92" height="20" rx="10" fill="#fff" />
-                  <circle cx="80" cy="18" r="11" fill="#fff" />
-                </svg>
+            <svg
+            ref={hatRef}
+            viewBox="0 0 100 100"
+            className="invisible pointer-events-none absolute z-10"
+            style={{
+                width: '0.83em',
+                height: '0.83em',
+                left: 'calc(50% - 0.36em)',
+                bottom: 'calc(100% - 0.45em)',
+                overflow: 'visible',
+            }}
+            >
+            <defs>
+<linearGradient id="hat-grad" x1="0" y1="0" x2="1" y2="1">
+  <stop className="hat-stop" offset="0"   stopColor="#9f1239" />  {/* granate: sombra */}
+  <stop className="hat-stop" offset="0.5" stopColor="#e11d48" />  {/* rojo vivo */}
+  <stop className="hat-stop" offset="1"   stopColor="#be123c" />  {/* rojo profundo */}
+</linearGradient>
+                <filter id="hat-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="b" />
+                <feMerge>
+                    <feMergeNode in="b" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+                </filter>
+            </defs>
+
+            <g filter="url(#hat-glow)">
+                <path d="M14 80 Q 30 20 78 18 Q 68 45 88 80 Z" fill="url(#hat-grad)" />
+                <ellipse className="hat-shine" cx="38" cy="38" rx="7" ry="13" fill="#fff" opacity="0"
+  transform="rotate(-35 38 38)" />
+                <rect x="4" y="74" width="92" height="20" rx="10" fill="#fff1f2" />
+                <circle className="hat-pom" cx="80" cy="18" r="11" fill="#fff1f2" />
+            </g>
+            </svg>
               )}
             </span>
           ))}
         </h1>
 
         <div
-        onMouseMove={onMove}
-        onMouseLeave={onLeave}
-        className="pointer-events-auto w-[36rem] max-w-[90vw] py-10"
+            onMouseMove={onMove}
+            onMouseLeave={onLeave}
+            className="pointer-events-auto w-[28rem] sm:w-[40rem] lg:w-[52rem] max-w-[90vw] -my-6 mb-1"
         >
-        <svg ref={svgRef} viewBox="0 0 1000 200" className="invisible w-full overflow-visible">
-            <defs>
-            <filter id="bulb-glow" x="-150%" y="-150%" width="400%" height="400%">
-                <feGaussianBlur stdDeviation="8" />
-            </filter>
-            </defs>
+            <svg ref={svgRef} viewBox="0 0 1000 200" className="invisible w-full overflow-visible">
+                <defs>
+                <filter id="bulb-glow" x="-150%" y="-150%" width="400%" height="400%">
+                    <feGaussianBlur stdDeviation="8" />
+                </filter>
+                </defs>
 
-            <path ref={pathRef} d={STRAIGHT_PATH} stroke="white" strokeWidth="2" fill="transparent" />
+                <path ref={pathRef} d={STRAIGHT_PATH} stroke="white" strokeWidth="2" fill="transparent" />
 
-            {BULBS.map((b, i) => (
-            // <g> exterior: lo posiciona el ticker. <g> interior: lo anima GSAP.
-            <g key={i} className="bulb" data-t={b.t}>
-                <g className="bulb-body">
-                <line x1="0" y1="0" x2="0" y2={b.drop} stroke="#666" strokeWidth="2" />
-                <g transform={`translate(0 ${b.drop})`}>
-                    <circle className="bulb-glow" cx="0" cy="22" r="18" fill={b.color} filter="url(#bulb-glow)" />
-                    <rect x="-5" y="0" width="10" height="11" rx="2" fill="#2b2b2b" />
-                    <path d="M -8 10 Q -12 30 0 34 Q 12 30 8 10 Z" fill={b.color} />
-                    <ellipse cx="-3" cy="18" rx="2" ry="4" fill="#fff" opacity="0.55" />
+                {BULBS.map((b, i) => (
+                // <g> exterior: lo posiciona el ticker. <g> interior: lo anima GSAP.
+                <g key={i} className="bulb" data-t={b.t}>
+                    <g className="bulb-body">
+                    <line x1="0" y1="0" x2="0" y2={b.drop} stroke="#666" strokeWidth="2" />
+                    <g transform={`translate(0 ${b.drop})`}>
+                        <circle className="bulb-glow" cx="0" cy="22" r="18" fill={b.color} filter="url(#bulb-glow)" />
+                        <rect x="-5" y="0" width="10" height="11" rx="2" fill="#2b2b2b" />
+                        <path d="M -8 10 Q -12 30 0 34 Q 12 30 8 10 Z" fill={b.color} />
+                        <ellipse cx="-3" cy="18" rx="2" ry="4" fill="#fff" opacity="0.55" />
+                    </g>
+                    </g>
                 </g>
-                </g>
-            </g>
-            ))}
-        </svg>
+                ))}
+            </svg>
         </div>
 
         <h2
