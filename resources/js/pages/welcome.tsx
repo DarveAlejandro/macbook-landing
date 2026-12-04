@@ -16,14 +16,14 @@ export default function Welcome() {
         if (!title) return;
 
         // Timeline maestro: arranca pausado y adopta el del título
-        const master = gsap.timeline({ paused: true, delay: 0.3 });
-        master.add(title.timeline);
-        // Más adelante: master.add(aparecerModelo, '+=0.5');
+        const master = gsap.timeline({ paused: true, delay: 0.1 });
+            master.add(title.timeline);
+            // Más adelante: master.add(aparecerModelo, '+=0.5');
 
-        // Reproduce solo cuando la textura y la fuente ya están listas
-        let cancelled = false;
-        title.ready.then(() => {
-            if (!cancelled) master.play();
+            // Reproduce solo cuando la textura y la fuente ya están listas
+            let cancelled = false;
+            title.ready.then(() => {
+                if (!cancelled) master.play();
         });
 
         return () => {

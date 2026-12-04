@@ -231,7 +231,7 @@ if (x - lastX >= STEP) {
         .fromTo(
         hat,
         { y: () => -window.innerHeight, rotate: -40 },
-        { y: 0, rotate: 12, duration: 1.1, ease: 'power2.in', immediateRender: false }
+        { y: 0, rotate: 12, duration: 0.7, ease: 'power2.in', immediateRender: false }
         )
         .to(hat, { scaleY: 0.7, scaleX: 1.15, duration: 0.08, ease: 'power1.out' })
         .to(target, { scaleY: 0.85, duration: 0.08, ease: 'power1.out' }, '<')
@@ -306,7 +306,7 @@ const pom = gsap.to('.hat-pom', {
         .to(bulbBodies, {
             autoAlpha: 1,
             scale: 1,
-            duration: 0.5,
+            duration: 0.2,
             ease: 'back.out(3)',
             stagger: 0.1,
         })
