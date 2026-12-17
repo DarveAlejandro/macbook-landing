@@ -1,14 +1,8 @@
-import {
-  forwardRef,
-  useImperativeHandle,
-  useRef,
-  type CSSProperties,
-  type MouseEvent,
-} from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
-
+import { forwardRef, useImperativeHandle, useRef, type CSSProperties, type MouseEvent } from 'react';
 gsap.registerPlugin(useGSAP);
+
 
 const STRAIGHT_PATH = 'M 10 100 Q 500 100 990 100';
 const SAGGED_PATH = 'M 10 100 Q 500 190 990 100';
@@ -35,36 +29,33 @@ type Props = {
   hatIndex?: number;
 };
 
-const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTitle(
-  { title, subtitle, maskSrc, hatIndex },
-  ref
-) {
-  const root = useRef<HTMLDivElement>(null);
-  const h1Ref = useRef<HTMLHeadingElement>(null);
-  const h2Ref = useRef<HTMLHeadingElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
-  const hatRef = useRef<SVGSVGElement>(null);
-  const puffLayer = useRef<HTMLDivElement>(null);
-  const canInteract = useRef(false);
-  const tlRef = useRef<gsap.core.Timeline | null>(null);
-  const readyRef = useRef<Promise<void>>(Promise.resolve());
+  const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTitle({ title, subtitle, maskSrc, hatIndex },ref) {
+    const root = useRef<HTMLDivElement>(null);
+    const h1Ref = useRef<HTMLHeadingElement>(null);
+    const h2Ref = useRef<HTMLHeadingElement>(null);
+    const svgRef = useRef<SVGSVGElement>(null);
+    const pathRef = useRef<SVGPathElement>(null);
+    const hatRef = useRef<SVGSVGElement>(null);
+    const puffLayer = useRef<HTMLDivElement>(null);
+    const canInteract = useRef(false);
+    const tlRef = useRef<gsap.core.Timeline | null>(null);
+    const readyRef = useRef<Promise<void>>(Promise.resolve());
 
-  const titleLetters = [...title];
-  const subLetters = [...subtitle];
-  const half = titleLetters.length / 2;
-  const hatAt = Math.min(hatIndex ?? titleLetters.length - 1, titleLetters.length - 1);
+    const titleLetters = [...title];
+    const subLetters = [...subtitle];
+    const half = titleLetters.length / 2;
+    const hatAt = Math.min(hatIndex ?? titleLetters.length - 1, titleLetters.length - 1);
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      get timeline() {
-        return tlRef.current!;
-      },
-      get ready() {
-        return readyRef.current;
-      },
-    }),
+    useImperativeHandle(
+      ref,
+      () => ({
+        get timeline() {
+          return tlRef.current!;
+        },
+        get ready() {
+          return readyRef.current;
+        },
+      }),
     []
   );
 
@@ -98,72 +89,72 @@ const AnimatedTitle = forwardRef<AnimatedTitleHandle, Props>(function AnimatedTi
 
       /* ---------- Humo ---------- */
       // Cristal de nieve: tres líneas cruzadas
-    const FLAKE_SVG = `<svg viewBox="-10 -10 20 20" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5"/></svg>`;
+      const FLAKE_SVG = `<svg viewBox="-10 -10 20 20" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5"/></svg>`;
 
-/* ---------- Nieve ---------- */
-const spawnFlake = (strength: number) => {
-  const r = h2.getBoundingClientRect();
-  const crystal = Math.random() < 0.45; // mezcla de cristales y puntos
-  const size =
-    gsap.utils.random(crystal ? 9 : 3, crystal ? 16 : 7) * (0.7 + strength * 0.4);
+      /* ---------- Nieve ---------- */
+      const spawnFlake = (strength: number) => {
+      const r = h2.getBoundingClientRect();
+      const crystal = Math.random() < 0.45; // mezcla de cristales y puntos
+      const size =
+        gsap.utils.random(crystal ? 9 : 3, crystal ? 16 : 7) * (0.7 + strength * 0.4);
 
-  const flake = document.createElement('div');
-  Object.assign(flake.style, {
-    position: 'fixed',
-    left: `${r.left - size / 2}px`,
-    top: `${r.top + gsap.utils.random(0, r.height)}px`,
-    width: `${size}px`,
-    height: `${size}px`,
-    pointerEvents: 'none',
-    color: '#dff3ff',
-    ...(crystal
-      ? {}
-      : {
-          borderRadius: '50%',
-          background: '#fff',
-          boxShadow: '0 0 6px 2px rgba(200,230,255,0.7)',
-        }),
-  });
-  if (crystal) flake.innerHTML = FLAKE_SVG;
-  layer.appendChild(flake);
+      const flake = document.createElement('div');
+      Object.assign(flake.style, {
+        position: 'fixed',
+        left: `${r.left - size / 2}px`,
+        top: `${r.top + gsap.utils.random(0, r.height)}px`,
+        width: `${size}px`,
+        height: `${size}px`,
+        pointerEvents: 'none',
+        color: '#dff3ff',
+        ...(crystal
+          ? {}
+          : {
+              borderRadius: '50%',
+              background: '#fff',
+              boxShadow: '0 0 6px 2px rgba(200,230,255,0.7)',
+            }),
+      });
+      if (crystal) flake.innerHTML = FLAKE_SVG;
+      layer.appendChild(flake);
 
-  const dur = gsap.utils.random(1.4, 2.4);
-  gsap
-    .timeline({ onComplete: () => flake.remove() })
-    .fromTo(
-      flake,
-      { autoAlpha: 0, scale: 0.4 },
-      { autoAlpha: 1, scale: 1, duration: 0.2 }
-    )
-    .to(
-      flake,
-      {
-        y: gsap.utils.random(50, 120),     // cae
-        x: gsap.utils.random(-60, -10),    // se queda atrás del texto
-        rotate: crystal ? gsap.utils.random(-180, 180) : 0,
-        duration: dur,
-        ease: 'power1.in',
-      },
-      0
-    )
-    .to(flake, { autoAlpha: 0, duration: dur * 0.4 }, dur * 0.6);
-};
+      const dur = gsap.utils.random(1.4, 2.4);
+      gsap
+        .timeline({ onComplete: () => flake.remove() })
+        .fromTo(
+          flake,
+          { autoAlpha: 0, scale: 0.4 },
+          { autoAlpha: 1, scale: 1, duration: 0.2 }
+        )
+        .to(
+          flake,
+          {
+            y: gsap.utils.random(50, 120),     // cae
+            x: gsap.utils.random(-60, -10),    // se queda atrás del texto
+            rotate: crystal ? gsap.utils.random(-180, 180) : 0,
+            duration: dur,
+            ease: 'power1.in',
+          },
+          0
+        )
+        .to(flake, { autoAlpha: 0, duration: dur * 0.4 }, dur * 0.6);
+      };
 
       /* ---------- 1) H1: las dos mitades se separan ---------- */
       const h1Tl = gsap
-        .timeline()
-        .from('.t-left', {
-          opacity: 0, y: 100, rotateX: 90, duration: 2,
-          stagger: 0.05, ease: 'power4.out',
-        })
-        .from(
-          '.t-right',
-          {
-            opacity: 0, y: -100, rotateX: -90, duration: 2,
-            stagger: { each: 0.05, from: 'end' }, ease: 'power4.out',
-          },
-          0
-        );
+          .timeline()
+          .from('.t-left', {
+            opacity: 0, y: 100, rotateX: 90, duration: 2,
+            stagger: 0.05, ease: 'power4.out',
+          })
+          .from(
+            '.t-right',
+            {
+              opacity: 0, y: -100, rotateX: -90, duration: 2,
+              stagger: { each: 0.05, from: 'end' }, ease: 'power4.out',
+            },
+            0
+          );
 
       /* ---------- 2) Cuerda ---------- */
       const fallDistance = svg.getBoundingClientRect().top + 100;
@@ -199,10 +190,10 @@ const spawnFlake = (strength: number) => {
             x: 0, autoAlpha: 1, duration: 1, ease: 'power3.out',
             onUpdate: function (this: gsap.core.Tween) {
               const x = gsap.getProperty(h2, 'x') as number;
-if (x - lastX >= STEP) {
-  lastX = x;
-  spawnFlake(this.ratio);   // antes: spawnPuff(0.7 + this.ratio * 0.9)
-}
+            if (x - lastX >= STEP) {
+              lastX = x;
+              spawnFlake(this.ratio);   // antes: spawnPuff(0.7 + this.ratio * 0.9)
+            }
             },
           }
         )
@@ -242,29 +233,29 @@ if (x - lastX >= STEP) {
         .to(hat, { y: 0, duration: 0.6, ease: 'bounce.out' }, '>');
     
         /* ---------- 7) Colores neón del gorrito ---------- */
-const SHEEN = ['#9f1239', '#e11d48', '#be123c'];
-const stops = gsap.utils.toArray<SVGStopElement>('.hat-stop');
+      const SHEEN = ['#9f1239', '#e11d48', '#be123c'];
+      const stops = gsap.utils.toArray<SVGStopElement>('.hat-stop');
 
-const hatColors = stops.map((stop, i) =>
-  gsap.to(stop, {
-    attr: { 'stop-color': SHEEN[(i + 2) % SHEEN.length] },
-    duration: 2.2,
-    repeat: -1,
-    yoyo: true,
-    ease: 'sine.inOut',
-    delay: i * 0.6,
-    paused: true,
-  })
-);
+      const hatColors = stops.map((stop, i) =>
+        gsap.to(stop, {
+          attr: { 'stop-color': SHEEN[(i + 2) % SHEEN.length] },
+          duration: 2.2,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          delay: i * 0.6,
+          paused: true,
+        })
+      );
 
-const pom = gsap.to('.hat-pom', {
-  opacity: 0.55,
-  duration: 0.9,
-  repeat: -1,
-  yoyo: true,
-  ease: 'sine.inOut',
-  paused: true,
-});
+      const pom = gsap.to('.hat-pom', {
+        opacity: 0.55,
+        duration: 0.9,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        paused: true,
+      });
       /* ---------- 5) Luces ---------- */
         const bulbEls = gsap.utils.toArray<SVGGElement>('.bulb');
         const bulbBodies = gsap.utils.toArray<SVGGElement>('.bulb-body');
@@ -312,20 +303,7 @@ const pom = gsap.to('.hat-pom', {
         })
         .call(() => twinkles.forEach((t) => t.play()));
         
-      /* ---------- Timeline del título ---------- */
-      // OJO: no lo pauses aquí. Un timeline pausado que se anida en otro no avanza.
-      // El padre lo adopta de inmediato y el padre sí arranca pausado.
-      tlRef.current = gsap
-        .timeline()
-        .add(h1Tl)
-        .add(stringTl, '-=0.8')
-        .add(bulbsTl, '-=0.3')   // nuevo: se encienden al terminar de rebotar la cuerda
-        .add(h2Tl, '-=0.6')      // el subtítulo entra mientras se encienden los últimos
-        .add(hatTl)
-        .call(() => {
-  hatColors.forEach((t) => t.play());
-  pom.play();
-});
+
 
       /* ---------- Textura y fuente listas ---------- */
       let cancelled = false;
@@ -343,9 +321,23 @@ const pom = gsap.to('.hat-pom', {
       const onResize = () => img.naturalWidth && applyMask(img);
       window.addEventListener('resize', onResize);
 
+
+      /* ---------- Timeline Mestro ---------- */
+      tlRef.current = gsap
+        .timeline()
+        .add(h1Tl)
+        .add(stringTl, 0.5)
+        .add(bulbsTl, '<0.7')   
+        .add(h2Tl, '-=0.6')      
+        .add(hatTl)
+        .call(() => {
+          hatColors.forEach((t) => t.play());
+          pom.play();
+        });
+
     return () => {
         cancelled = true;
-        gsap.ticker.remove(placeBulbs);   // nuevo
+        gsap.ticker.remove(placeBulbs);   
         window.removeEventListener('resize', onResize);
         gsap.killTweensOf(Array.from(layer.children));
         layer.replaceChildren();
@@ -413,11 +405,11 @@ const pom = gsap.to('.hat-pom', {
             }}
             >
             <defs>
-<linearGradient id="hat-grad" x1="0" y1="0" x2="1" y2="1">
-  <stop className="hat-stop" offset="0"   stopColor="#9f1239" />  {/* granate: sombra */}
-  <stop className="hat-stop" offset="0.5" stopColor="#e11d48" />  {/* rojo vivo */}
-  <stop className="hat-stop" offset="1"   stopColor="#be123c" />  {/* rojo profundo */}
-</linearGradient>
+            <linearGradient id="hat-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop className="hat-stop" offset="0"   stopColor="#9f1239" />  {/* granate: sombra */}
+              <stop className="hat-stop" offset="0.5" stopColor="#e11d48" />  {/* rojo vivo */}
+              <stop className="hat-stop" offset="1"   stopColor="#be123c" />  {/* rojo profundo */}
+            </linearGradient>
                 <filter id="hat-glow" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="3" result="b" />
                 <feMerge>
@@ -430,7 +422,7 @@ const pom = gsap.to('.hat-pom', {
             <g filter="url(#hat-glow)">
                 <path d="M14 80 Q 30 20 78 18 Q 68 45 88 80 Z" fill="url(#hat-grad)" />
                 <ellipse className="hat-shine" cx="38" cy="38" rx="7" ry="13" fill="#fff" opacity="0"
-  transform="rotate(-35 38 38)" />
+              transform="rotate(-35 38 38)" />
                 <rect x="4" y="74" width="92" height="20" rx="10" fill="#fff1f2" />
                 <circle className="hat-pom" cx="80" cy="18" r="11" fill="#fff1f2" />
             </g>
@@ -441,23 +433,25 @@ const pom = gsap.to('.hat-pom', {
         </h1>
 
         <div
-            onMouseMove={onMove}
-            onMouseLeave={onLeave}
-            className="pointer-events-auto w-[28rem] sm:w-[40rem] lg:w-[52rem] max-w-[90vw] -my-6 mb-1"
+          onMouseMove={onMove}
+          onMouseLeave={onLeave}
+          className="pointer-events-auto 
+            w-[28rem] sm:w-[40rem] lg:w-[52rem] max-w-[90vw] 
+            -my-6 mb-1"
         >
-            <svg ref={svgRef} viewBox="0 0 1000 200" className="invisible w-full overflow-visible">
-                <defs>
-                <filter id="bulb-glow" x="-150%" y="-150%" width="400%" height="400%">
-                    <feGaussianBlur stdDeviation="8" />
-                </filter>
-                </defs>
+          <svg ref={svgRef} viewBox="0 0 1000 200" className="invisible w-full overflow-visible">
+            <defs>
+              <filter id="bulb-glow" x="-150%" y="-150%" width="400%" height="400%">
+                  <feGaussianBlur stdDeviation="8" />
+              </filter>
+            </defs>
 
-                <path ref={pathRef} d={STRAIGHT_PATH} stroke="white" strokeWidth="2" fill="transparent" />
+            <path ref={pathRef} d={STRAIGHT_PATH} stroke="white" strokeWidth="2" fill="transparent" />
 
-                {BULBS.map((b, i) => (
-                // <g> exterior: lo posiciona el ticker. <g> interior: lo anima GSAP.
-                <g key={i} className="bulb" data-t={b.t}>
-                    <g className="bulb-body">
+            {BULBS.map((b, i) => (
+              // <g> exterior: lo posiciona el ticker. <g> interior: lo anima GSAP.
+              <g key={i} className="bulb" data-t={b.t}>
+                  <g className="bulb-body">
                     <line x1="0" y1="0" x2="0" y2={b.drop} stroke="#666" strokeWidth="2" />
                     <g transform={`translate(0 ${b.drop})`}>
                         <circle className="bulb-glow" cx="0" cy="22" r="18" fill={b.color} filter="url(#bulb-glow)" />
@@ -465,25 +459,29 @@ const pom = gsap.to('.hat-pom', {
                         <path d="M -8 10 Q -12 30 0 34 Q 12 30 8 10 Z" fill={b.color} />
                         <ellipse cx="-3" cy="18" rx="2" ry="4" fill="#fff" opacity="0.55" />
                     </g>
-                    </g>
-                </g>
-                ))}
-            </svg>
+                  </g>
+              </g>
+            ))}
+          </svg>
         </div>
 
         <h2
-        ref={h2Ref}
-        aria-label={subtitle}
-        className="sub-font invisible text-lg sm:text-xl lg:text-2xl font-light uppercase tracking-[0.35em] text-white/80 -mr-[0.35em]"
+          ref={h2Ref}
+          aria-label={subtitle}
+          className="sub-font invisible 
+            text-lg sm:text-xl lg:text-2xl 
+            font-light uppercase 
+            tracking-[0.35em] text-white/80 -mr-[0.35em]"
         >
           {subLetters.map((ch, i) => (
-            <span key={i} aria-hidden="true" className="h2-letter inline-block">
-              {ch === ' ' ? '\u00A0' : ch}
-            </span>
-          ))}
+              <span key={i} aria-hidden="true" className="h2-letter inline-block">
+                {ch === ' ' ? '\u00A0' : ch}
+              </span>
+              )
+            )
+          }
         </h2>
       </div>
-
       <div ref={puffLayer} className="pointer-events-none fixed inset-0" />
     </div>
   );

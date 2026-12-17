@@ -5,7 +5,7 @@ import AnimatedTitle, { type AnimatedTitleHandle } from '@/components/welcome/An
 import Aurora from '@/components/welcome/Aurora';
 import '../../css/welcome.css';
 
-// Si lo usas, cambia esta URL por una imagen local en public/images/welcome/
+
 const MASK_SRC = 'https://i.pinimg.com/564x/d9/54/87/d95487ffab31b9722b12eaf0e5709494.jpg';
 
 export default function Welcome() {
