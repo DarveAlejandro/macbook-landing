@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import LaptopScene from '../components/welcome/LaptopScene';
+import { createZoomOutTl } from '../components/animations/welcome/CreateZoomOutTl';
+
 
 export default function PruebaLaptop() {
   const laptop = useRef<HTMLDivElement>(null);
@@ -8,13 +10,11 @@ export default function PruebaLaptop() {
   return (
 
     <div className="relative h-screen bg-black">
-      <LaptopScene ref={laptop} screenSrc="images/welcome/red.jpg" />
+      <LaptopScene ref={laptop} sceneSrc="/images/welcome/escena.jpeg" screenSrc="/images/welcome/final.jpeg"/>
 
       <button
         className="absolute left-4 top-4 z-10 bg-white px-3 py-1"
-        onClick={() =>
-          gsap.to(laptop.current, { rotateY: '+=360', duration: 1.5, ease: 'power2.inOut' })
-        }
+          onClick={() => createZoomOutTl(laptop.current!)}
       >
         Girar
       </button>
