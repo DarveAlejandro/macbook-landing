@@ -19,7 +19,7 @@ void createInertiaApp({
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:
-                return AppLayout;
+                return null; //AppLayout;
         }
     },
     strictMode: true,
