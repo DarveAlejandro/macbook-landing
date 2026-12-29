@@ -1,8 +1,8 @@
 import { forwardRef, useEffect } from 'react';
 import { cornerPin } from '../../lib/cornerPin';
 
-  const SHOT_W = 1920; // tamaño real de final.png
-  const SHOT_H = 1080;
+const SHOT_W = 1920;
+const SHOT_H = 1380;
   // Esquinas de la pantalla en px de la imagen: arriba-izq, arriba-der, abajo-der, abajo-izq
   const CORNERS = [
     [432, 215],
@@ -64,6 +64,8 @@ import { cornerPin } from '../../lib/cornerPin';
               className="absolute left-0 top-0 max-w-none"
               style={{ width: SHOT_W, height: SHOT_H, transformOrigin: '0 0', transform: matrix }}
             />
+              {/* brillo: va aquí, al final */}
+
           </div>
         </div>
       </div>

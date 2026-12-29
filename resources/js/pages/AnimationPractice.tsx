@@ -10,13 +10,13 @@ export default function PruebaLaptop() {
   return (
 
     <div className="relative h-screen bg-black">
-      <LaptopScene ref={laptop} sceneSrc="/images/welcome/escena.jpeg" screenSrc="/images/welcome/final.jpeg"/>
+      <LaptopScene ref={laptop} sceneSrc="/images/welcome/escena.jpeg" screenSrc="/images/welcome/final-2.jpeg"/>
 
       <button
         className="absolute left-4 top-4 z-10 bg-white px-3 py-1"
           onClick={() => createZoomOutTl(laptop.current!)}
       >
-        Girar
+        Alejar
       </button>
     </div>
   );
