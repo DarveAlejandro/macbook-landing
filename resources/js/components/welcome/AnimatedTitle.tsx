@@ -7,7 +7,8 @@ gsap.registerPlugin(useGSAP);
 const STRAIGHT_PATH = 'M 10 100 Q 500 100 990 100';
 const SAGGED_PATH = 'M 10 100 Q 500 190 990 100';
 /* Colores SVG */
-const BULB_COLORS = ['#c084fc', '#2dd4bf', '#fb7185', '#47e5fd'];const BULB_COUNT = 13;
+const BULB_COLORS = ['#c084fc', '#2dd4bf', '#fb7185', '#47e5fd'];
+const BULB_COUNT = 13;
 const BULBS = Array.from({ length: BULB_COUNT }, (_, i) => ({
   t: 0.06 + (i / (BULB_COUNT - 1)) * 0.88, // posición a lo largo de la cuerda (0 a 1)
   color: BULB_COLORS[i % BULB_COLORS.length],
