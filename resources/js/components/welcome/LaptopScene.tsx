@@ -1,6 +1,8 @@
 import { forwardRef, useEffect } from 'react';
 import { cornerPin } from '../../lib/cornerPin';
 import CoffeeSteam from './CoffeeSteam';
+import SnowZone from './SnowZone';
+import WindowSnow from './WindowSnows';
 
 const SHOT_W = 1920;
 const SHOT_H = 1380;
@@ -65,7 +67,9 @@ const SHOT_H = 1380;
               className="absolute left-0 top-0 max-w-none"
               style={{ width: SHOT_W, height: SHOT_H, transformOrigin: '0 0', transform: matrix }}
             />
-            <CoffeeSteam />
+          {/* <SnowZone /> */}
+          <WindowSnow/>  
+          <CoffeeSteam />
           </div>
         </div>
       </div>
