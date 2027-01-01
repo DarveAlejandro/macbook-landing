@@ -1,8 +1,9 @@
 import { forwardRef, useEffect } from 'react';
 import { cornerPin } from '../../lib/cornerPin';
 import CoffeeSteam from './CoffeeSteam';
-import SnowZone from './SnowZone';
+import SnowZone from './SnowZone'; /* Snow particles Test */
 import WindowSnow from './WindowSnows';
+import ScreenCarousel from './ScreenCarrousel';
 
 const SHOT_W = 1920;
 const SHOT_H = 1380;
@@ -16,8 +17,9 @@ const SHOT_H = 1380;
 
   const matrix = cornerPin(SHOT_W, SHOT_H, CORNERS as [number, number][]);
   type Props = {
-    sceneSrc: string;   // imagen del escritorio con pantalla negra
-    screenSrc: string;  // screenshot del final de la animación
+    sceneSrc: string;
+    screenSrcs: string[];   
+    playing: boolean;
   };
 
   // Imagen original de referencia (cámbialo por el tamaño real de tu imagen)
@@ -27,7 +29,7 @@ const SHOT_H = 1380;
 
 
   const LaptopScene = forwardRef<HTMLDivElement, Props>(function LaptopScene(
-    { sceneSrc, screenSrc },
+    { sceneSrc, screenSrcs, playing },   
     ref
   ) {
     // 2) aquí va el useEffect
@@ -61,12 +63,12 @@ const SHOT_H = 1380;
               className="absolute left-0 top-0 max-w-none"
               style={{ width: W, height: H }}
             />
-            <img
-              src={screenSrc}
-              alt=""
-              className="absolute left-0 top-0 max-w-none"
-              style={{ width: SHOT_W, height: SHOT_H, transformOrigin: '0 0', transform: matrix }}
-            />
+          <div
+            className="absolute left-0 top-0 overflow-hidden"
+            style={{ width: SHOT_W, height: SHOT_H, transformOrigin: '0 0', transform: matrix }}
+          >
+          <ScreenCarousel srcs={screenSrcs} playing={playing} />
+          </div>
           {/* <SnowZone /> */}
           <WindowSnow/>  
           <CoffeeSteam />

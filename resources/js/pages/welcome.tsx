@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import AnimatedTitle, { type AnimatedTitleHandle } from '@/components/welcome/AnimatedTitle';
@@ -10,6 +10,7 @@ import '../../css/welcome.css';
 const MASK_SRC = 'https://i.pinimg.com/564x/d9/54/87/d95487ffab31b9722b12eaf0e5709494.jpg';
 
 export default function Welcome() {
+    const [playing, setPlaying] = useState(false);  
     const titleRef = useRef<AnimatedTitleHandle>(null);
     const introLayerRef = useRef<HTMLDivElement>(null);
     const laptopLayerRef = useRef<HTMLDivElement>(null);
@@ -20,6 +21,7 @@ export default function Welcome() {
         const introLayer = introLayerRef.current;
         const laptopLayer = laptopLayerRef.current;
         const laptopScene = laptopSceneRef.current;
+        console.log({ title, introLayer, laptopLayer, laptopScene });
         if (!title || !introLayer || !laptopLayer || !laptopScene) return;
 
         // 1. Preparamos el zoom out y ocultamos la capa de la laptop al inicio
@@ -40,7 +42,9 @@ export default function Welcome() {
             .set(introLayer, { autoAlpha: 0 })
 
             // ...y ejecutamos el zoom out (arranca junto con el crossfade '<')
-            .add(zoomOutTl, '<');
+            .add(zoomOutTl, '<')
+
+            .call(() => setPlaying(true));  // ... Carrousel 
 
         // Reproduce solo cuando la textura y la fuente ya están listas
         let cancelled = false;
@@ -72,7 +76,8 @@ export default function Welcome() {
                 <LaptopScene
                     ref={laptopSceneRef}
                     sceneSrc="/images/welcome/escena.jpeg"
-                    screenSrc="/images/welcome/final-2.jpeg"
+                    screenSrcs={['/images/welcome/final-2.jpeg', '/images/welcome/carrusel-2.jpeg']}
+                    playing={playing}
                 />
             </div>
         </div>
